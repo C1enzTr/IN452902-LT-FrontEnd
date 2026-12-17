@@ -10,10 +10,10 @@ import { useAuthStore } from '../../auth/store'
 
 describe('Nút "Đăng ký tham gia" ở trang chi tiết', () => {
   it('chưa đăng nhập → hiện link "Đăng nhập để đăng ký"', async () => {
-    renderRoute(`/events/${events[1].id}`)
+    renderRoute(`/events/${events[0].id}`)
     expect(await screen.findByRole('link', { name: 'Đăng nhập để đăng ký' })).toHaveAttribute(
       'href',
-      `/login?redirect=${encodeURIComponent(`/events/${events[1].id}`)}`,
+      `/login?redirect=${encodeURIComponent(`/events/${events[0].id}`)}`,
     )
   })
 
@@ -24,7 +24,7 @@ describe('Nút "Đăng ký tham gia" ở trang chi tiết', () => {
         HttpResponse.json(problem(409, 'Bạn đã đăng ký sự kiện này.'), { status: 409 }),
       ),
     )
-    renderRoute(`/events/${events[1].id}`)
+    renderRoute(`/events/${events[0].id}`)
     await userEvent.click(await screen.findByRole('button', { name: 'Đăng ký tham gia' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Bạn đã đăng ký sự kiện này.')
