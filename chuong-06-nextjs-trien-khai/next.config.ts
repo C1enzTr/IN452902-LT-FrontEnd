@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Chạy bằng Docker: output standalone (server.js + .next/standalone)
+  output: 'standalone',
   // Cache Components: dữ liệu mặc định lấy lúc request; muốn lưu cache thì ghi rõ 'use cache'
   cacheComponents: true,
   partialPrefetching: true,

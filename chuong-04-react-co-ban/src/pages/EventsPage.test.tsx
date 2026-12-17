@@ -64,4 +64,11 @@ describe('Trang Sự kiện', () => {
     renderApp('/khong-co-trang-nay')
     expect(screen.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeInTheDocument()
   })
+
+  it('đọc bộ lọc từ URL (?q=) — challenge Ch04-T7', () => {
+    renderApp('/events?q=hien+mau')
+    expect(screen.getByLabelText('Tìm theo tên')).toHaveValue('hien mau')
+    expect(screen.getByRole('status')).toHaveTextContent('Tìm thấy 1 sự kiện')
+    expect(cardTitles()).toEqual(['Hiến máu nhân đạo đợt 1 năm học 2026–2027'])
+  })
 })

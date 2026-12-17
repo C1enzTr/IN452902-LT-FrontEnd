@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+build
+dist
+test-results
+playwright-report
+.env*
+npm-debug.log*
+.DS_Store
+Thumbs.db
+__MACOSX

@@ -52,7 +52,6 @@ Client Component  → hook TanStack Query → features/*/api/*.api.ts → axios 
 
 ```
 solution/
-├── .github/workflows/ci.yml     # lint → typecheck → vitest → build → playwright (Node 24)
 ├── e2e/                         # 3 test Playwright + helpers tạo dữ liệu qua mock API
 ├── mock-api/                    # Mock API EduHub (chép từ 02_Projects/mock-api)
 ├── next.config.ts               # cacheComponents, partialPrefetching, reactCompiler, Tailwind cho Turbopack
@@ -79,6 +78,16 @@ solution/
     │   └── ui/                  # PageContainer, Spinner, FormField, Pagination, Toaster, button-styles
     └── test/                    # setup, MSW server, fixtures, JWT giả
 ```
+
+## Chạy bằng Docker (challenge Ch06-T7)
+
+```bash
+docker compose up -d
+```
+
+- Web: http://localhost:3000; Mock API: http://localhost:4000.
+- `next.config.ts` đặt `output: 'standalone'`; `Dockerfile` dựng image từ `.next/standalone`; `docker-compose.yml` chạy service `web` và service `api` (mock API).
+- Biến môi trường `API_URL=http://api:4000` được set cho service `web`.
 
 ## Deploy lên Vercel
 

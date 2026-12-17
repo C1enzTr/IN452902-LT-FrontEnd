@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ClubFilter } from '../components/ClubFilter'
 import { EventList } from '../components/EventList'
 import { PageContainer } from '../components/PageContainer'
@@ -7,11 +8,26 @@ import { clubs, events } from '../data'
 import { filterEvents } from '../lib/events'
 
 export function EventsPage() {
-  // State tối thiểu: chỉ những gì người dùng nhập
-  const [query, setQuery] = useState('')
-  const [clubId, setClubId] = useState('')
-  const [includePast, setIncludePast] = useState(false)
   const [now] = useState(() => new Date())
+
+  // Bộ lọc lấy từ URL (?q=, ?club=, ?past=1). Challenge Ch04-T7:
+  // dùng useSearchParams thay useState, nên URL là nguồn duy nhất của trạng thái bộ lọc.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const query = searchParams.get('q') ?? ''
+  const clubId = searchParams.get('club') ?? ''
+  const includePast = searchParams.get('past') === '1'
+
+  // Cài lại bộ lọc từ URL (dùng cho Back); không useEffect.
+  const applyFilter = (patch: Record<string, string | null>) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === null || value === '') next.delete(key)
+        else next.set(key, value)
+      }
+      return next
+    })
+  }
 
   // Dữ liệu suy ra: tính lại mỗi lần render từ state — KHÔNG useState, KHÔNG useEffect.
   // React Compiler tự nhớ kết quả nên không cần useMemo.
@@ -26,13 +42,17 @@ export function EventsPage() {
       </p>
 
       <search className="mb-6 grid gap-4 rounded-md border border-line bg-surface p-4 sm:grid-cols-[2fr_1fr]">
-        <SearchBar value={query} onChange={setQuery} />
-        <ClubFilter clubs={clubs} value={clubId} onChange={setClubId} />
+        <SearchBar value={query} onChange={(v) => applyFilter({ q: v === '' ? null : v })} />
+        <ClubFilter
+          clubs={clubs}
+          value={clubId}
+          onChange={(id) => applyFilter({ club: id === '' ? null : id })}
+        />
         <label className="flex items-center gap-2 sm:col-span-2">
           <input
             type="checkbox"
             checked={includePast}
-            onChange={(e) => setIncludePast(e.target.checked)}
+            onChange={(e) => applyFilter({ past: e.target.checked ? '1' : null })}
             className="size-4.5 accent-primary"
           />
           Hiện cả sự kiện đã diễn ra

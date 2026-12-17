@@ -1,0 +1,22 @@
+# Ch06-T7 (challenge): chạy web standalone (Docker) cùng mock API.
+#   docker compose up -d
+# Web: http://localhost:3000, Mock API: http://localhost:4000
+
+services:
+  web:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      # Server-side fetch của Next.js gọi mock API qua service name `api`
+      API_URL: http://api:4000
+    depends_on:
+      - api
+
+  api:
+    image: node:24-alpine
+    volumes:
+      - ./mock-api:/app/mock-api
+    command: node /app/mock-api/server.mjs
+    ports:
+      - '4000:4000'

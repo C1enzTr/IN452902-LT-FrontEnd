@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    name: ${{ matrix.dir }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: chuong-04-react-co-ban, needs: true }
+          - { dir: chuong-05-ket-noi-api, needs: true }
+          - { dir: chuong-06-nextjs-trien-khai, needs: true }
+          - { dir: mock-api, needs: false }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Cài gói
+        if: matrix.needs
+        run: npm ci
+
+      - name: Lint
+        if: matrix.needs
+        run: npm run lint
+
+      - name: Typecheck
+        if: matrix.needs
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        if: matrix.needs
+        run: npm run build
+
+      - name: E2E (ch06)
+        if: matrix.dir == 'chuong-06-nextjs-trien-khai'
+        run: npx playwright install --with-deps chromium && npx playwright test
